@@ -262,6 +262,7 @@ export default function CourseDetailPage() {
     try {
       const data = await enrollInCourse(courseId)
       const enrolled = extractEnrollment(data)
+      setReloadKey((value) => value + 1)
 
       if (enrolled?.id) {
         setEnrollment(enrolled)

@@ -5,7 +5,7 @@ import { getApiErrorMessage } from '../api/axios'
 import { useAuth } from '../context/auth'
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-const roles = ['student', 'instructor', 'admin']
+const roles = ['student', 'instructor']
 
 export default function RegisterPage() {
   const { register, loading } = useAuth()
@@ -34,8 +34,8 @@ export default function RegisterPage() {
 
     if (!password) {
       nextErrors.password = 'Password is required.'
-    } else if (password.length < 6) {
-      nextErrors.password = 'Password must be at least 6 characters.'
+    } else if (password.length < 8) {
+      nextErrors.password = 'Password must be at least 8 characters.'
     }
 
     if (!confirmPassword) {
@@ -201,7 +201,7 @@ export default function RegisterPage() {
                       autoComplete="new-password"
                       aria-invalid={Boolean(errors.password)}
                       className="w-full rounded-lg border border-stone-200 py-2.5 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-all duration-200"
-                      placeholder="At least 6 characters"
+                      placeholder="At least 8 characters"
                     />
                   </div>
                   {errors.password && <p className="mt-1 text-sm text-red-600">{errors.password}</p>}

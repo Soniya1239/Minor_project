@@ -97,8 +97,6 @@ export function getCourseQuizId(course) {
     course?.quizId ||
     quiz?._id ||
     quiz?.id ||
-    course?.id ||
-    course?._id ||
     null
 
   if (quizId == null) return null

@@ -1,16 +1,111 @@
-# React + Vite
+# LearnHub
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+LearnHub is a React/Vite learning management system with an Express and MongoDB API. Students enroll, track lessons and take quizzes; instructors manage their courses and review student progress. Administrators can manage all courses. Lesson bodies and video URLs are returned to enrolled students and course managers only; quiz answers are returned after an attempt.
 
-Currently, two official plugins are available:
+## Requirements
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Node.js 20.19+ or 22.12+ and npm
+- A running MongoDB server (local Community Server or an Atlas deployment)
+- PowerShell on Windows; use two terminals for the frontend and API
 
-## React Compiler
+## Setup and run (PowerShell)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+From the project root:
 
-## Expanding the Oxlint configuration
+```powershell
+npm install
+Set-Location backend
+npm install
+Copy-Item .env.example .env
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Edit `backend/.env`: set `MONGODB_URI` to your database and replace `JWT_SECRET` with a long random secret (at least 32 characters). `CORS_ORIGIN` must match the frontend origin. Do not commit `.env` or production credentials. For local MongoDB, start your MongoDB service and use `mongodb://127.0.0.1:27017/learnhub`. For Atlas, configure database access and network access in Atlas and use its connection string.
+
+Start the API:
+
+```powershell
+Set-Location backend
+npm run dev
+```
+
+In a second terminal from the project root:
+
+```powershell
+npm run dev
+```
+
+Open the URL printed by Vite, normally http://localhost:5173. The frontend uses `http://localhost:5000/api` by default; set `VITE_API_URL` in the root `.env` to change it. Restart Vite after changing environment variables.
+
+## Development accounts
+
+The optional seed runs only with `NODE_ENV=development`. It creates an admin, two instructors, five students, five courses with lessons and quizzes, and enrollments. It leaves existing records and their passwords unchanged on repeat runs. Set a local password rather than using a committed credential:
+
+```powershell
+Set-Location backend
+$env:NODE_ENV = 'development'
+$env:SEED_PASSWORD = 'Choose-A-Local-Password-123'
+npm run seed
+Remove-Item Env:SEED_PASSWORD
+```
+
+Emails are `admin@learnhub.local`, `instructor1@learnhub.local`, `instructor2@learnhub.local`, and `student1@learnhub.local` through `student5@learnhub.local`. New seed accounts use the supplied password. Use only a separate development database for demo data.
+
+To create an administrator without public registration:
+
+```powershell
+Set-Location backend
+$env:ADMIN_NAME = 'Administrator'
+$env:ADMIN_EMAIL = 'admin@example.com'
+$env:ADMIN_PASSWORD = 'Choose-A-Strong-Password-123'
+npm run create-admin
+Remove-Item Env:ADMIN_PASSWORD
+```
+
+Use a unique email. The script refuses an existing account. Avoid storing real credentials in shell history; set secrets through your deployment's secret manager outside local development.
+
+## API
+
+All endpoints are under `/api`; protected endpoints require `Authorization: Bearer <token>`. JSON errors use `{ "message": "..." }`. Authentication returns `{ token, user }` and roles are lowercase.
+
+| Method and path | Access and behavior |
+| --- | --- |
+| POST /auth/register | Public; `{name,email,password,role}`; role student or instructor, password 8–72 bytes |
+| POST /auth/login | Public; `{email,password}` |
+| GET /auth/me | Authenticated; current user |
+| GET /courses | Public published catalog; optional `q`, `category`, `level` |
+| GET /courses/:id | Published course; public curriculum preview, full lessons for enrolled students and owner/admin |
+| POST /courses | Instructor/admin; `{title,description,category,level,thumbnail,isPublished,sections}` |
+| PUT or PATCH /courses/:id | Owner/admin; update allowed course fields |
+| POST /courses/:id/enroll | Student; enroll once in a published course |
+| GET /enrollments | Student's enrollments, populated course and progress |
+| PUT /enrollments/:id/complete-lesson | Owner student; `{lessonId}` |
+| POST /quizzes | Course owner/admin; `{courseId,title,questions:[{text,options,correctIndex}]}`; attaches quiz to course |
+| GET /quizzes/:id | Enrolled student or course owner/admin; correct answers omitted |
+| GET /quizzes/:id/attempts | Enrolled student; own attempts |
+| POST /quizzes/:id/attempt | Enrolled student; `{answers:[optionIndex,...]}`; returns score, total, percentage and per-question results |
+| GET /instructor/courses | Instructor's courses or all courses for admin |
+| GET /instructor/courses/:id | Course owner/admin including drafts |
+| GET /instructor/courses/:id/students | Course owner/admin; roster, progress and best score |
+
+Sections accept `sectionTitle`, `order`, and `lessons`; lessons accept `title`, `content`, `videoUrl`, and `order`. Preserve existing lesson `_id` values when editing to retain progress. Creating another quiz attaches the new quiz to the course; existing attempts remain stored against their original quiz.
+
+## Verification and manual testing
+
+```powershell
+# Frontend, from project root
+npm run build
+npm run lint
+# Integration tests erase the randomly named test database before and after running.
+Set-Location backend
+$env:TEST_MONGODB_URI = 'mongodb://127.0.0.1:27017/lt_' + [guid]::NewGuid().ToString('N')
+npm test
+Remove-Item Env:TEST_MONGODB_URI
+```
+
+1. Start MongoDB, seed, start both servers, and log in as a seeded student. Browse and enroll in a published course; confirm duplicate enrollment is rejected.
+2. Open My Courses, complete a lesson, reload, and confirm progress persists. Take the course quiz and inspect the score and answer review; reload to see attempt history.
+3. Log out and log in as an instructor. Create and edit a course with sections and lessons, publish/unpublish it, and create a quiz. Inspect enrolled students and their progress and best score.
+4. Log in as another instructor and confirm the first instructor's course cannot be edited or its roster accessed. Log in as admin and verify management access. Public registration must not offer admin.
+5. Restart the API and MongoDB and confirm saved courses, enrollment and quiz history remain. Verify invalid credentials, malformed requests and unauthenticated access show appropriate errors.
+
+Do not point the integration test URI at a database containing data you need: the test drops the entire database named in `TEST_MONGODB_URI`.
