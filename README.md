@@ -1,4 +1,4 @@
-# LearnHub
+## LearnHub
 
 LearnHub is a React/Vite learning management system with an Express and MongoDB API. Students enroll, track lessons and take quizzes; instructors manage their courses and review student progress. Administrators can manage all courses. Lesson bodies and video URLs are returned to enrolled students and course managers only; quiz answers are returned after an attempt.
 
@@ -35,6 +35,130 @@ npm run dev
 ```
 
 Open the URL printed by Vite, normally http://localhost:5173. The frontend uses `http://localhost:5000/api` by default; set `VITE_API_URL` in the root `.env` to change it. Restart Vite after changing environment variables.
+
+## Docker & Containerization
+
+LearnHub supports containerized deployment using Docker and Docker Compose. The application is divided into three services: React frontend, Express backend, and MongoDB database.
+
+### Docker Configuration Files
+
+The following files are used to containerize and run the application:
+
+| File | Description |
+|---|---|
+| `Dockerfile` | Multi-stage Docker build for the React/Vite frontend, served using Nginx. |
+| `backend/Dockerfile` | Builds the Node.js and Express backend image. |
+| `docker-compose.yml` | Defines and manages the frontend, backend, and MongoDB services. |
+| `nginx.conf` | Configures Nginx to serve the frontend, support SPA routing, and provide a health-check endpoint. |
+
+
+### Prerequisites
+
+- Docker Desktop installed on Windows.
+- Docker Compose available through Docker Desktop.
+- Docker Desktop running before executing commands.
+
+### Environment Configuration
+
+Create a `.env` file in the project root, in the same directory as `docker-compose.yml`.
+
+Configure the following environment variables:
+
+```env
+JWT_SECRET=your-long-random-secret-at-least-32-characters
+SEED_PASSWORD=Choose-A-Local-Password-123
+```
+
+Use your own development secrets. Do not commit `.env` files or production credentials to the repository.
+
+### Build and Start Containers
+
+Run the following command from the project root:
+
+```powershell
+docker compose up -d --build
+```
+
+This command builds the frontend and backend Docker images and starts all three services in detached mode.
+
+Check the status of the containers:
+
+```powershell
+docker compose ps
+```
+
+### Application Access
+
+Once all services are running, access the application using the following URLs:
+
+| Service | URL |
+|---|---|
+| Frontend | http://localhost:8080 |
+| Backend API | http://localhost:5000/api |
+| MongoDB | Internal Docker network |
+
+The backend connects to MongoDB using the Docker Compose service name:
+
+```text
+mongodb://mongodb:27017/learnhub
+```
+
+### Seed Development Data
+
+To populate the database with sample users, courses, lessons, quizzes, and enrollments, execute:
+
+```powershell
+docker compose exec backend npm run seed
+```
+
+The seed process uses the `SEED_PASSWORD` variable configured in the root `.env` file.
+
+### Useful Docker Commands
+
+**Check container status:**
+
+```powershell
+docker compose ps
+```
+
+**View logs from all services:**
+
+```powershell
+docker compose logs -f
+```
+
+**View backend logs:**
+
+```powershell
+docker compose logs -f backend
+```
+
+**Rebuild and restart the application:**
+
+```powershell
+docker compose up -d --build
+```
+
+**Stop and remove containers:**
+
+```powershell
+docker compose down
+```
+
+### Data Persistence
+
+MongoDB uses a named Docker volume to persist database data.
+
+Running `docker compose down` removes the containers and network but preserves the MongoDB volume. Database data remains available when the services are started again.
+
+### Container Architecture
+
+The application uses Docker Compose to orchestrate the frontend, backend, and database services.
+
+- The frontend is exposed on port `8080`.
+- The backend API is exposed on port `5000`.
+- MongoDB runs internally and is accessed by the backend through the Docker Compose network.
+- Nginx serves the production frontend build.
 
 ## Development accounts
 
@@ -109,3 +233,5 @@ Remove-Item Env:TEST_MONGODB_URI
 5. Restart the API and MongoDB and confirm saved courses, enrollment and quiz history remain. Verify invalid credentials, malformed requests and unauthenticated access show appropriate errors.
 
 Do not point the integration test URI at a database containing data you need: the test drops the entire database named in `TEST_MONGODB_URI`.
+
+
