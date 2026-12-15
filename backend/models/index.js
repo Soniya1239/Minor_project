@@ -41,7 +41,7 @@ const course = new Schema(
       enum: ['Beginner', 'Intermediate', 'Advanced'],
       default: 'Beginner',
     },
-    thumbnail: { type: String, default: '' },
+    thumbnail: { type: String, default: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&q=80' },
     instructor: { type: Schema.Types.ObjectId, ref: 'User', required: true },
     isPublished: { type: Boolean, default: false },
     sections: [section],
