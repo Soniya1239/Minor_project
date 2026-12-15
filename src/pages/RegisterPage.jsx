@@ -36,6 +36,11 @@ export default function RegisterPage() {
       nextErrors.password = 'Password is required.'
     } else if (password.length < 8) {
       nextErrors.password = 'Password must be at least 8 characters.'
+    } else {
+      const byteLength = new TextEncoder().encode(password).length
+      if (byteLength > 72) {
+        nextErrors.password = 'Password must be 8 to 72 bytes.'
+      }
     }
 
     if (!confirmPassword) {
@@ -234,7 +239,7 @@ export default function RegisterPage() {
                 <label className="mb-3 block text-sm font-medium text-slate-700">
                   I am a
                 </label>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-2 gap-3">
                   {roles.map((r) => (
                     <button
                       key={r}

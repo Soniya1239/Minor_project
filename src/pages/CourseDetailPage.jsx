@@ -164,6 +164,8 @@ export default function CourseDetailPage() {
   const isEnrolled = Boolean(
     enrollmentId || activeEnrollment?.courseId || course?.isEnrolled || course?.enrolled,
   )
+  const isOwner = course?.instructor && (course.instructor._id === authUserId || course.instructor.id === authUserId)
+  const canViewContent = isEnrolled || isOwner || user?.role === 'admin'
   const completedLessonIds = useMemo(
     () => new Set(activeEnrollment?.completedLessons || []),
     [activeEnrollment],
@@ -436,7 +438,7 @@ export default function CourseDetailPage() {
                     quizTo={quizTo}
                     className="max-w-md"
                   />
-                ) : user?.role === 'student' || !user ? (
+                ) : !isOwner && user?.role !== 'admin' && (user?.role === 'student' || !user) ? (
                   <button
                     type="button"
                     onClick={handleEnroll}
@@ -447,7 +449,7 @@ export default function CourseDetailPage() {
                   </button>
                 ) : (
                   <p className="text-sm text-stone-600">
-                    Enrollment is available to student accounts.
+                    {isOwner || user?.role === 'admin' ? 'You are the course owner.' : 'Enrollment is available to student accounts.'}
                   </p>
                 )}
               </div>
@@ -536,7 +538,7 @@ export default function CourseDetailPage() {
           </aside>
 
           <div className="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.06)] sm:p-6">
-            {!isEnrolled ? (
+            {!canViewContent ? (
               <div className="flex min-h-[24rem] flex-col items-center justify-center text-center">
                 <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
                   <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -548,11 +550,15 @@ export default function CourseDetailPage() {
                     />
                   </svg>
                 </div>
-                <h2 className="text-xl font-bold font-heading text-slate-900">Enroll to start learning</h2>
+                <h2 className="text-xl font-bold font-heading text-slate-900">
+                  {isOwner || user?.role === 'admin' ? 'Course Preview' : 'Enroll to start learning'}
+                </h2>
                 <p className="mt-2 max-w-md text-sm text-stone-600">
-                  Enroll in this course to unlock video lessons, reading content, and progress tracking.
+                  {isOwner || user?.role === 'admin'
+                    ? 'You are viewing this course as the owner. Students can enroll to unlock progress tracking.'
+                    : 'Enroll in this course to unlock video lessons, reading content, and progress tracking.'}
                 </p>
-                {user?.role === 'student' || !user ? (
+                {!isOwner && user?.role !== 'admin' && (user?.role === 'student' || !user) ? (
                   <button
                     type="button"
                     onClick={handleEnroll}
@@ -563,7 +569,7 @@ export default function CourseDetailPage() {
                   </button>
                 ) : (
                   <p className="mt-6 text-sm text-stone-600">
-                    Enrollment is available to student accounts.
+                    {isOwner || user?.role === 'admin' ? 'You are the course owner.' : 'Enrollment is available to student accounts.'}
                   </p>
                 )}
               </div>
@@ -594,27 +600,29 @@ export default function CourseDetailPage() {
                   </div>
                 </div>
 
-                <div className="mt-6 flex flex-wrap items-center gap-4 border-t border-stone-200 pt-5">
-                  <button
-                    type="button"
-                    onClick={handleCompleteLesson}
-                    disabled={
-                      !enrollmentId ||
-                      completingLessonId === selectedLesson.id ||
-                      completedLessonIds.has(selectedLesson.id)
-                    }
-                    className="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-emerald-300"
-                  >
-                    {completedLessonIds.has(selectedLesson.id)
-                      ? 'Completed'
-                      : completingLessonId === selectedLesson.id
-                        ? 'Saving...'
-                        : 'Mark as Completed'}
-                  </button>
-                  {!enrollmentId && (
-                    <p className="text-sm text-stone-500">Progress tracking is unavailable for this enrollment.</p>
-                  )}
-                </div>
+                {isEnrolled && (
+                  <div className="mt-6 flex flex-wrap items-center gap-4 border-t border-stone-200 pt-5">
+                    <button
+                      type="button"
+                      onClick={handleCompleteLesson}
+                      disabled={
+                        !enrollmentId ||
+                        completingLessonId === selectedLesson.id ||
+                        completedLessonIds.has(selectedLesson.id)
+                      }
+                      className="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-emerald-300"
+                    >
+                      {completedLessonIds.has(selectedLesson.id)
+                        ? 'Completed'
+                        : completingLessonId === selectedLesson.id
+                          ? 'Saving...'
+                          : 'Mark as Completed'}
+                    </button>
+                    {!enrollmentId && (
+                      <p className="text-sm text-stone-500">Progress tracking is unavailable for this enrollment.</p>
+                    )}
+                  </div>
+                )}
               </div>
             ) : (
               <div className="flex min-h-[24rem] items-center justify-center text-center">

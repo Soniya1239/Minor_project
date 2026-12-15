@@ -168,12 +168,14 @@ export default function CourseFormModal({ course, onClose, onSaved }) {
             return payload
           })
 
-        return {
+        const sectionPayload = {
           sectionTitle,
           title: sectionTitle,
           order: sectionIndex,
           lessons,
         }
+        if (section._id) sectionPayload._id = section._id
+        return sectionPayload
       })
 
     return {

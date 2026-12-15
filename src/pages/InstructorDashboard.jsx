@@ -189,6 +189,29 @@ export default function InstructorDashboard() {
           )}
         </div>
 
+        <div className="lg:hidden mb-6 overflow-x-auto">
+          <div className="flex gap-2 border-b border-stone-200 pb-1">
+            {sidebarLinks.map((link) => {
+              const Icon = link.icon
+              return (
+                <button
+                  key={link.id}
+                  type="button"
+                  onClick={() => setActiveTab(link.id)}
+                  className={`flex items-center gap-2 px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
+                    activeTab === link.id
+                      ? 'border-b-2 border-emerald-600 text-emerald-700'
+                      : 'text-stone-600 hover:text-slate-900'
+                  }`}
+                >
+                  <Icon className="h-4 w-4" />
+                  {link.label}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
         <div className="mb-8 grid gap-4 sm:grid-cols-3">
           <div className="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.06)]">
             <p className="text-sm text-stone-500">Total courses</p>
