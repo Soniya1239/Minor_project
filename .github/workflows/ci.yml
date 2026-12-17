@@ -27,7 +27,7 @@ jobs:
         ports:
           - 27017:27017
     env:
-      TEST_MONGODB_URI: mongodb://127.0.0.1:27017/lt_ci
+      TEST_MONGODB_URI: mongodb://127.0.0.1:27017/lt_0123456789abcdef0123456789abcdef
       JWT_SECRET: ci-only-secret-at-least-32-characters-long
     defaults:
       run:
