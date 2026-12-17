@@ -12,7 +12,7 @@ async function main() {
   await mongoose.connect(process.env.MONGODB_URI)
 
   const result = await Course.updateMany(
-    { $or: [{ thumbnail: { $in: ['', null] }, { thumbnail: { $exists: false } }] },
+{ $or: [{ thumbnail: { $in: ['', null] } }, { thumbnail: { $exists: false } }] },
     { $set: { thumbnail: DEFAULT_THUMBNAIL } }
   )
 
