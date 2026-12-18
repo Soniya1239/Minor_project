@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { NavLink, useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { Menu, X, LogOut, ChevronDown } from 'lucide-react'
 import { useAuth } from '../context/auth'
 
@@ -13,8 +13,17 @@ const linkClass = ({ isActive }) =>
 export default function Navbar() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const [isOpen, setIsOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
+  const signingOut = useRef(false)
+
+  useEffect(() => {
+    if (signingOut.current && location.pathname === '/courses') {
+      signingOut.current = false
+      logout()
+    }
+  }, [location.pathname, logout])
 
   const links = [{ to: '/courses', label: 'Courses', end: true }]
 
@@ -27,10 +36,14 @@ export default function Navbar() {
   }
 
   const handleLogout = () => {
-    logout()
+    if (location.pathname === '/courses') {
+      logout()
+    } else {
+      signingOut.current = true
+      navigate('/courses')
+    }
     setIsOpen(false)
     setProfileOpen(false)
-    navigate('/courses')
   }
 
   const getInitials = (name) => {

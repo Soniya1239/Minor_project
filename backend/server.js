@@ -11,7 +11,7 @@ if (
 mongoose
   .connect(process.env.MONGODB_URI)
   .then(() => {
-    require('./app').listen(process.env.PORT || 5000, () =>
+    require('./app').listen(process.env.PORT || 5000, '0.0.0.0', () =>
       console.log(
         'LearnHub API listening on port ' + (process.env.PORT || 5000),
       ),

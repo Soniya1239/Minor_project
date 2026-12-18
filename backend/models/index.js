@@ -1,4 +1,5 @@
 const mongoose = require('mongoose')
+const { randomUUID } = require('node:crypto')
 const { Schema } = mongoose
 const user = new Schema(
   {
@@ -12,6 +13,7 @@ const user = new Schema(
       match: /^\S+@\S+\.\S+$/,
     },
     password: { type: String, required: true, select: false },
+    passwordHash: { type: String, select: false },
     role: {
       type: String,
       enum: ['student', 'instructor', 'admin'],
@@ -34,6 +36,7 @@ const section = new Schema({
 const course = new Schema(
   {
     title: { type: String, required: true, trim: true, maxlength: 200 },
+    slug: { type: String, default: () => randomUUID() },
     description: { type: String, default: '' },
     category: { type: String, default: '' },
     level: {

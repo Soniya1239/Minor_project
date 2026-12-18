@@ -36,6 +36,17 @@ npm run dev
 
 Open the URL printed by Vite, normally http://localhost:5173. The frontend uses `http://localhost:5000/api` by default; set `VITE_API_URL` in the root `.env` to change it. Restart Vite after changing environment variables.
 
+## Deploy on Render
+
+The repository includes `render.yaml` for an API web service and a static frontend. The Blueprint pins Node.js 24.21.0, adds the React Router rewrite, creates a free API service, and generates a separate JWT secret on Render. Free web services can spin down when idle.
+
+1. Commit and push the changes you want to deploy. In Render, create a Blueprint from this repository and branch. Review the services and plan before creating them.
+2. Supply `MONGODB_URI` for the API. Use an Atlas database intended for this deployment; the currently configured local database is not automatically copied. In Atlas, allow the API service's Render outbound IP ranges and ensure the database user has appropriate access.
+3. Set API `CORS_ORIGIN` to the frontend's exact HTTPS origin, without a trailing slash, such as `https://your-frontend.onrender.com`. Set frontend `VITE_API_URL` to the API's HTTPS URL with `/api`, such as `https://your-api.onrender.com/api`. If the generated service URLs are not known during Blueprint creation, enter temporary values, then update both settings after creation. Rebuild the static site after changing `VITE_API_URL`.
+4. Check the API's `/api/health` endpoint, open the frontend, refresh a route such as `/login`, and test registration, login, course enrollment, and instructor workflows.
+
+The JWT secret is generated independently on Render and is not the local development secret. Changing it signs out existing sessions. Demo seeding is restricted to development: do not run the development seed against production. Create an administrator with `backend/scripts/create-admin.js` using the deployment's MongoDB connection and a new strong password. Existing accounts and courses remain in their original database unless explicitly migrated.
+
 ## Docker & Containerization
 
 LearnHub supports containerized deployment using Docker and Docker Compose. The application is divided into three services: React frontend, Express backend, and MongoDB database.

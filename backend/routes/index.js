@@ -76,8 +76,9 @@ router.post(
       throw fail(400, 'Email and password are required')
     const user = await User.findOne({
       email: email.toLowerCase().trim(),
-    }).select('+password')
-    if (!user || !(await bcrypt.compare(password, user.password)))
+    }).select('+password +passwordHash')
+    const passwordHash = user?.password || user?.passwordHash
+    if (!passwordHash || !(await bcrypt.compare(password, passwordHash)))
       throw fail(401, 'Invalid email or password')
     res.json({
       token: tokenFor(user),
