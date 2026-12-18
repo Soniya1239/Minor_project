@@ -14,6 +14,7 @@ app.use(
   }),
 )
 app.use(express.json({ limit: '1mb' }))
+app.get('/api/health', (req, res) => res.json({ status: 'ok' }))
 app.use(
   '/api',
   rateLimit({
