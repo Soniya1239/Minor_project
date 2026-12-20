@@ -72,7 +72,7 @@ docker compose up -d --build
 
 - Both services are hosted on Render and deployed separately.
 - Render sits behind a proxy, so the backend sets `app.set('trust proxy', 1)` (PR #5).
-- Deploy trigger: Render Auto-Deploy is set to "After CI Checks Pass" on both services, and both are connected to the team repo (Soniya1239/Minor_project). When a pull request is merged into `main` and the GitHub Actions checks pass, Render deploys the backend and the frontend automatically.
+- Deploy trigger: FILL IN (for example: "Render Auto-Deploy after CI checks pass on `main`").
 - Secrets (such as deploy hooks) are never stored in the repository.
 
 ## Monitoring (UptimeRobot)
