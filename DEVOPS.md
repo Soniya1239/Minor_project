@@ -95,3 +95,5 @@ docker compose up -d --build
 | #3 | Vaishnavi | Focused backend tests |
 | #4 | Suraj | Health check endpoint |
 | #5 | Khan | Express trust proxy fix for Render |
+| #6 | Vaishnavi | Finalize DevOps documentation |
+| #7 | Vaishnavi | Document the Render deploy trigger |
