@@ -1,6 +1,18 @@
-## LearnHub
+# LearnHub
 
 LearnHub is a React/Vite learning management system with an Express and MongoDB API. Students enroll, track lessons and take quizzes; instructors manage their courses and review student progress. Administrators can manage all courses. Lesson bodies and video URLs are returned to enrolled students and course managers only; quiz answers are returned after an attempt.
+
+## Live Deployment
+
+The application is deployed on Render:
+
+| Service | URL |
+|---|---|
+| Frontend | https://learnhub-frontend-nkuq.onrender.com |
+| Backend API | https://learnhub-api-nkuq.onrender.com/api |
+| Health Check | https://learnhub-api-nkuq.onrender.com/api/health |
+
+> **Security note:** never commit `.env` files, production secrets (such as `JWT_SECRET`), or Render deploy hook keys to the repository.
 
 ## Requirements
 
@@ -162,7 +174,7 @@ The application uses Docker Compose to orchestrate the frontend, backend, and da
 
 ## Development accounts
 
-The optional seed runs only with `NODE_ENV=development`. It creates an admin, two instructors, five students, five courses with lessons and quizzes, and enrollments. It leaves existing records and their passwords unchanged on repeat runs. Set a local password rather than using a committed credential:
+The optional seed runs only with `NODE_ENV=development`. It creates an admin, two instructors, five students, six courses with lessons and quizzes, and enrollments. It leaves existing records and their passwords unchanged on repeat runs. Set a local password rather than using a committed credential:
 
 ```powershell
 Set-Location backend
